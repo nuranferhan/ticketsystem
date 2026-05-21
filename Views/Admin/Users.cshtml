@@ -1,0 +1,70 @@
+@model List<TicketSystem.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Kullanici Yonetimi";
+    var userRoles = ViewBag.UserRoles as Dictionary<string, string> ?? new();
+}
+
+<div class="page-header">
+    <div>
+        <h1>Kullanici Yonetimi</h1>
+        <p class="page-subtitle">Sistemdeki tum kullanicilari goruntule ve rol degisikligi yap.</p>
+    </div>
+    <a asp-action="Dashboard" class="btn btn-ghost">Panele Don</a>
+</div>
+
+<div class="users-table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Ad Soyad</th>
+                <th>E-posta</th>
+                <th>Departman</th>
+                <th>Rol</th>
+                <th>Kayit Tarihi</th>
+                <th>Islemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                var role = userRoles.ContainsKey(user.Id) ? userRoles[user.Id] : "Customer";
+                <tr>
+                    <td>
+                        <div class="user-cell">
+                            <div class="avatar avatar-sm">@user.FullName.Substring(0, 1).ToUpper()</div>
+                            <span>@user.FullName</span>
+                        </div>
+                    </td>
+                    <td>@user.Email</td>
+                    <td>@(user.Department ?? "-")</td>
+                    <td>
+                        <span class="role-badge role-@role.ToLower()">
+                            @(role == "SupportAgent" ? "Destek Uzmani" : role == "Admin" ? "Admin" : "Musteri")
+                        </span>
+                    </td>
+                    <td>@user.CreatedAt.ToString("dd.MM.yyyy")</td>
+                    <td>
+                        <div class="action-row">
+                            <form asp-action="ChangeUserRole" method="post" class="inline-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="userId" value="@user.Id" />
+                                <select name="newRole" class="form-select form-select-sm">
+                                    <option value="Customer" @(role == "Customer" ? "selected" : "")>Musteri</option>
+                                    <option value="SupportAgent" @(role == "SupportAgent" ? "selected" : "")>Destek Uzmani</option>
+                                    <option value="Admin" @(role == "Admin" ? "selected" : "")>Admin</option>
+                                </select>
+                                <button type="submit" class="btn btn-secondary btn-sm">Degistir</button>
+                            </form>
+                            <form asp-action="DeleteUser" method="post" class="inline-form"
+                                onsubmit="return confirm('@user.FullName kullanicisini silmek istediginize emin misiniz?')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="userId" value="@user.Id" />
+                                <button type="submit" class="btn btn-danger btn-sm">Sil</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

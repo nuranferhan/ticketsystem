@@ -1,0 +1,108 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Yonetim Paneli</h1>
+        <p class="page-subtitle">Sistem genelinde talep ve kullanici ozeti.</p>
+    </div>
+    <a asp-action="AllTickets" class="btn btn-primary">Tum Talepler</a>
+</div>
+
+<div class="dashboard-stats">
+    <div class="stat-card-big">
+        <div class="stat-big-number">@Model.TotalTickets</div>
+        <div class="stat-big-label">Toplam Talep</div>
+    </div>
+    <div class="stat-card-big open">
+        <div class="stat-big-number">@Model.OpenTickets</div>
+        <div class="stat-big-label">Acik</div>
+    </div>
+    <div class="stat-card-big progress">
+        <div class="stat-big-number">@Model.InProgressTickets</div>
+        <div class="stat-big-label">Islemde</div>
+    </div>
+    <div class="stat-card-big resolved">
+        <div class="stat-big-number">@Model.ResolvedTickets</div>
+        <div class="stat-big-label">Cozuldu</div>
+    </div>
+    <div class="stat-card-big closed">
+        <div class="stat-big-number">@Model.ClosedTickets</div>
+        <div class="stat-big-label">Kapandi</div>
+    </div>
+    <div class="stat-card-big users">
+        <div class="stat-big-number">@Model.TotalUsers</div>
+        <div class="stat-big-label">Kullanici</div>
+    </div>
+    <div class="stat-card-big agents">
+        <div class="stat-big-number">@Model.TotalAgents</div>
+        <div class="stat-big-label">Destek Uzmani</div>
+    </div>
+</div>
+
+@if (Model.CriticalTickets.Any())
+{
+    <div class="dashboard-section">
+        <h2 class="section-title critical-title">Kritik Talepler</h2>
+        <div class="ticket-list">
+            @foreach (var ticket in Model.CriticalTickets)
+            {
+                <div class="ticket-card priority-critical">
+                    <div class="ticket-card-left">
+                        <div class="ticket-id">#@ticket.Id</div>
+                        <span class="badge @ticket.Status.ToBadgeClass()">@ticket.Status.ToDisplayString()</span>
+                    </div>
+                    <div class="ticket-card-center">
+                        <a asp-controller="Ticket" asp-action="Detail" asp-route-id="@ticket.Id" class="ticket-title">@ticket.Title</a>
+                        <div class="ticket-meta">
+                            <span class="meta-item">@ticket.Customer.FullName</span>
+                            <span class="meta-sep">-</span>
+                            <span class="meta-item">@ticket.Category.ToDisplayString()</span>
+                        </div>
+                    </div>
+                    <div class="ticket-card-right">
+                        <div class="ticket-date">@ticket.CreatedAt.ToString("dd.MM.yyyy")</div>
+                        <a asp-controller="Ticket" asp-action="Detail" asp-route-id="@ticket.Id" class="btn btn-ghost btn-sm">Ac</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<div class="dashboard-section">
+    <div class="section-header-row">
+        <h2 class="section-title">Son Talepler</h2>
+        <a asp-action="AllTickets" class="btn btn-ghost btn-sm">Tumunu Gor</a>
+    </div>
+    <div class="ticket-list">
+        @foreach (var ticket in Model.RecentTickets)
+        {
+            <div class="ticket-card @ticket.Priority.ToPriorityClass()">
+                <div class="ticket-card-left">
+                    <div class="ticket-id">#@ticket.Id</div>
+                    <span class="badge @ticket.Status.ToBadgeClass()">@ticket.Status.ToDisplayString()</span>
+                </div>
+                <div class="ticket-card-center">
+                    <a asp-controller="Ticket" asp-action="Detail" asp-route-id="@ticket.Id" class="ticket-title">@ticket.Title</a>
+                    <div class="ticket-meta">
+                        <span class="meta-item">@ticket.Customer.FullName</span>
+                        <span class="meta-sep">-</span>
+                        <span class="meta-item priority-label @ticket.Priority.ToPriorityClass()">@ticket.Priority.ToDisplayString()</span>
+                        @if (ticket.AssignedAgent != null)
+                        {
+                            <span class="meta-sep">-</span>
+                            <span class="meta-item">@ticket.AssignedAgent.FullName</span>
+                        }
+                    </div>
+                </div>
+                <div class="ticket-card-right">
+                    <div class="ticket-date">@ticket.CreatedAt.ToString("dd.MM.yyyy")</div>
+                    <a asp-controller="Ticket" asp-action="Detail" asp-route-id="@ticket.Id" class="btn btn-ghost btn-sm">Ac</a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

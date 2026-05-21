@@ -1,0 +1,32 @@
+## .NET / ASP.NET Core
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+*.db
+*.db-shm
+*.db-wal
+
+## Logs
+logs/
+*.log
+
+## Published output
+publish/
+out/
+
+## NuGet packages
+packages/
+*.nupkg
+project.lock.json
+
+## OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+## Secrets (kesinlikle commit etmeyin)
+appsettings.Production.json
+secrets.json

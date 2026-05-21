@@ -1,0 +1,77 @@
+@{
+    ViewData["Title"] = "Hosgeldiniz";
+    Layout = "_Layout";
+}
+
+<div class="landing-page">
+    <div class="landing-hero">
+        <div class="hero-content">
+            <div class="hero-badge">Teknik Destek Sistemi</div>
+            <h1 class="hero-title">TicketDesk</h1>
+            <p class="hero-subtitle">Destek taleplerinizi hizli, organize ve etkili bir sekilde yonetin. Musteri memnuniyetini artirin.</p>
+            <div class="hero-actions">
+                <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg">Giris Yap</a>
+                <a asp-controller="Account" asp-action="Register" class="btn btn-ghost btn-lg">Kayit Ol</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="stat-card">
+                <div class="stat-number">98%</div>
+                <div class="stat-label">Cozum Orani</div>
+            </div>
+            <div class="stat-card stat-card-offset">
+                <div class="stat-number">&lt;2h</div>
+                <div class="stat-label">Ort. Yanit Suresi</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">7/24</div>
+                <div class="stat-label">Destek</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="features-section">
+        <h2>Nasil Calisir?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">01</div>
+                <h3>Talep Olustur</h3>
+                <p>Sorununuzu kategorize ederek destek talebi acin. Oncelik sevin ve detayli aciklama ekleyin.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">02</div>
+                <h3>Takip Et</h3>
+                <p>Talebinizin durumunu gercek zamanli izleyin. Acik, Islemde, Cozuldu adimlarini goruntuleyin.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">03</div>
+                <h3>Iletisim Kur</h3>
+                <p>Destek ekibiyle talep icinden mesajlasarak sorununuzu hizla cozume kavusturun.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <h2>Demo Hesaplari</h2>
+        <div class="demo-grid">
+            <div class="demo-card">
+                <div class="demo-role admin">Admin</div>
+                <div class="demo-cred"><strong>E-posta:</strong> admin@ticketsystem.com</div>
+                <div class="demo-cred"><strong>Sifre:</strong> Admin123!</div>
+                <p class="demo-desc">Tum sistemi yonet, kullanicilari ve talepleri kontrol et.</p>
+            </div>
+            <div class="demo-card">
+                <div class="demo-role agent">Destek Uzmani</div>
+                <div class="demo-cred"><strong>E-posta:</strong> agent@ticketsystem.com</div>
+                <div class="demo-cred"><strong>Sifre:</strong> Agent123!</div>
+                <p class="demo-desc">Talepleri goruntule, uzerine al ve cevap ver.</p>
+            </div>
+            <div class="demo-card">
+                <div class="demo-role customer">Musteri</div>
+                <div class="demo-cred"><strong>E-posta:</strong> musteri@ticketsystem.com</div>
+                <div class="demo-cred"><strong>Sifre:</strong> Customer123!</div>
+                <p class="demo-desc">Talep ac, durumu takip et ve destek ekibiyle iletis.</p>
+            </div>
+        </div>
+    </div>
+</div>

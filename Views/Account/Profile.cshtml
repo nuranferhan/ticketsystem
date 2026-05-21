@@ -1,0 +1,96 @@
+@model TicketSystem.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Profilim";
+    string role = ViewBag.Role ?? "Customer";
+    string roleDisplay = role == "Admin" ? "Yonetici" : role == "SupportAgent" ? "Destek Uzmani" : "Musteri";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Profilim</h1>
+        <p class="page-subtitle">Hesap bilgilerinizi goruntuleyin.</p>
+    </div>
+</div>
+
+<div class="form-container">
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-avatar">@Model.FullName.Substring(0, 1).ToUpper()</div>
+            <div>
+                <h2 class="profile-name">@Model.FullName</h2>
+                <span class="role-tag role-@role.ToLower()">@roleDisplay</span>
+            </div>
+        </div>
+
+        <div class="profile-info">
+            <div class="info-row">
+                <span class="info-label">E-posta</span>
+                <span class="info-value">@Model.Email</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Departman</span>
+                <span class="info-value">@(Model.Department ?? "-")</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Kayit Tarihi</span>
+                <span class="info-value">@Model.CreatedAt.ToString("dd MMMM yyyy")</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Rol</span>
+                <span class="info-value">@roleDisplay</span>
+            </div>
+        </div>
+
+        <div class="profile-actions">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-ghost">Geri Don</a>
+        </div>
+    </div>
+</div>
+
+<style>
+.profile-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+}
+
+.profile-avatar {
+    width: 64px;
+    height: 64px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.profile-name {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+}
+
+.profile-info {
+    margin-bottom: 24px;
+}
+
+.profile-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+</style>

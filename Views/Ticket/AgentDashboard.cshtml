@@ -1,0 +1,123 @@
+@model TicketListViewModel
+@{
+    ViewData["Title"] = "Destek Paneli";
+    bool myOnly = ViewBag.MyOnly ?? false;
+}
+
+<div class="page-header">
+    <div>
+        <h1>Destek Paneli</h1>
+        <p class="page-subtitle">Tum aktif talepler oncelik sirasina gore listelenmektedir.</p>
+    </div>
+</div>
+
+<div class="stat-row">
+    <div class="mini-stat">
+        <div class="mini-stat-number">@Model.TotalCount</div>
+        <div class="mini-stat-label">Toplam</div>
+    </div>
+    <div class="mini-stat open">
+        <div class="mini-stat-number">@Model.OpenCount</div>
+        <div class="mini-stat-label">Acik</div>
+    </div>
+    <div class="mini-stat progress">
+        <div class="mini-stat-number">@Model.InProgressCount</div>
+        <div class="mini-stat-label">Islemde</div>
+    </div>
+    <div class="mini-stat resolved">
+        <div class="mini-stat-number">@Model.ResolvedCount</div>
+        <div class="mini-stat-label">Cozuldu</div>
+    </div>
+    <div class="mini-stat closed">
+        <div class="mini-stat-number">@Model.ClosedCount</div>
+        <div class="mini-stat-label">Kapandi</div>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="get" class="filter-form">
+        <input type="text" name="search" value="@Model.SearchTerm" placeholder="Talep veya musteri ara..." class="filter-input" />
+        <select name="status" class="filter-select">
+            <option value="">Aktif Talepler</option>
+            @foreach (TicketStatus s in Enum.GetValues(typeof(TicketStatus)))
+            {
+                <option value="@((int)s)" @(Model.FilterStatus == s ? "selected" : "")>@s.ToDisplayString()</option>
+            }
+        </select>
+        <select name="priority" class="filter-select">
+            <option value="">Tum Oncelikler</option>
+            @foreach (TicketPriority p in Enum.GetValues(typeof(TicketPriority)))
+            {
+                <option value="@((int)p)" @(Model.FilterPriority == p ? "selected" : "")>@p.ToDisplayString()</option>
+            }
+        </select>
+        <select name="category" class="filter-select">
+            <option value="">Tum Kategoriler</option>
+            @foreach (TicketCategory c in Enum.GetValues(typeof(TicketCategory)))
+            {
+                <option value="@((int)c)" @(Model.FilterCategory == c ? "selected" : "")>@c.ToDisplayString()</option>
+            }
+        </select>
+        <input type="hidden" name="myOnly" value="@myOnly.ToString().ToLower()" />
+        <button type="submit" class="btn btn-secondary">Filtrele</button>
+        <a asp-action="AgentDashboard" class="btn btn-ghost">Temizle</a>
+    </form>
+    <div class="filter-toggles">
+        @if (!myOnly)
+        {
+            <a asp-action="AgentDashboard" asp-route-myOnly="true" class="btn btn-ghost btn-sm">Sadece Atananlarim</a>
+        }
+        else
+        {
+            <a asp-action="AgentDashboard" class="btn btn-ghost btn-sm">Tum Talepler</a>
+        }
+    </div>
+</div>
+
+@if (!Model.Tickets.Any())
+{
+    <div class="empty-state">
+        <div class="empty-icon">T</div>
+        <h2>Talep Bulunamadi</h2>
+        <p>Filtrenize uygun aktif talep bulunmuyor.</p>
+    </div>
+}
+else
+{
+    <div class="ticket-list">
+        @foreach (var ticket in Model.Tickets)
+        {
+            <div class="ticket-card @ticket.Priority.ToPriorityClass()">
+                <div class="ticket-card-left">
+                    <div class="ticket-id">#@ticket.Id</div>
+                    <span class="badge @ticket.Status.ToBadgeClass()">@ticket.Status.ToDisplayString()</span>
+                </div>
+                <div class="ticket-card-center">
+                    <a asp-action="Detail" asp-route-id="@ticket.Id" class="ticket-title">@ticket.Title</a>
+                    <div class="ticket-meta">
+                        <span class="meta-item">@ticket.Customer.FullName</span>
+                        <span class="meta-sep">-</span>
+                        <span class="meta-item">@ticket.Category.ToDisplayString()</span>
+                        <span class="meta-sep">-</span>
+                        <span class="meta-item priority-label @ticket.Priority.ToPriorityClass()">@ticket.Priority.ToDisplayString()</span>
+                        @if (ticket.AssignedAgent != null)
+                        {
+                            <span class="meta-sep">-</span>
+                            <span class="meta-item assigned-tag">@ticket.AssignedAgent.FullName</span>
+                        }
+                        else
+                        {
+                            <span class="meta-sep">-</span>
+                            <span class="meta-item unassigned-tag">Atanmamis</span>
+                        }
+                    </div>
+                </div>
+                <div class="ticket-card-right">
+                    <div class="ticket-date">@ticket.CreatedAt.ToString("dd.MM.yyyy")</div>
+                    <div class="reply-count">@ticket.Replies.Count mesaj</div>
+                    <a asp-action="Detail" asp-route-id="@ticket.Id" class="btn btn-ghost btn-sm">Ac</a>
+                </div>
+            </div>
+        }
+    </div>
+}

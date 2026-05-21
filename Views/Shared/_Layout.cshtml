@@ -1,0 +1,96 @@
+@using Microsoft.AspNetCore.Identity
+@using TicketSystem.Models
+@using TicketSystem.Data
+@using Microsoft.EntityFrameworkCore
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+@inject ApplicationDbContext DbContext
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TicketDesk</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+@if (SignInManager.IsSignedIn(User))
+{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var roles = currentUser != null ? await UserManager.GetRolesAsync(currentUser) : new List<string>();
+    var role = roles.FirstOrDefault() ?? "";
+    int openCount = 0;
+    if (role == "SupportAgent" || role == "Admin")
+    {
+        openCount = await DbContext.Tickets.CountAsync(t => t.Status == TicketSystem.Enums.TicketStatus.Open);
+    }
+    else if (currentUser != null)
+    {
+        openCount = await DbContext.Tickets.CountAsync(t => t.CustomerId == currentUser.Id && t.Status == TicketSystem.Enums.TicketStatus.Open);
+    }
+
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <span class="brand-icon">T</span>
+            <span class="brand-text">TicketDesk</span>
+        </div>
+        <div class="navbar-links">
+            @if (role == "Admin")
+            {
+                <a asp-controller="Admin" asp-action="Dashboard" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")">Panel</a>
+                <a asp-controller="Admin" asp-action="AllTickets" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "AllTickets" ? "active" : "")">Tum Talepler</a>
+                <a asp-controller="Admin" asp-action="Users" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Users" ? "active" : "")">Kullanicilar</a>
+            }
+            else if (role == "SupportAgent")
+            {
+                <a asp-controller="Ticket" asp-action="AgentDashboard" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "AgentDashboard" ? "active" : "")">Talepler</a>
+            }
+            else
+            {
+                <a asp-controller="Ticket" asp-action="MyTickets" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "MyTickets" ? "active" : "")">Taleplerim</a>
+                <a asp-controller="Ticket" asp-action="Create" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Create" ? "active" : "")">Yeni Talep</a>
+            }
+        </div>
+        <div class="navbar-user">
+            @if (openCount > 0)
+            {
+                <span class="open-badge">@openCount Acik</span>
+            }
+            <div class="user-menu">
+                <span class="user-name">@(currentUser?.FullName ?? "Kullanici")</span>
+                <span class="role-tag role-@role.ToLower()">@(role == "SupportAgent" ? "Destek" : role == "Admin" ? "Admin" : "Musteri")</span>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="inline-form">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="logout-btn">Cikis</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+}
+
+<main class="main-content @(SignInManager.IsSignedIn(User) ? "with-nav" : "")">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            <span>@TempData["Success"]</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">x</button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-error">
+            <span>@TempData["Error"]</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">x</button>
+        </div>
+    }
+    @RenderBody()
+</main>
+
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,62 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Kayit Ol";
+}
+
+<div class="auth-container">
+    <div class="auth-card auth-card-wide">
+        <div class="auth-header">
+            <div class="auth-logo">T</div>
+            <h1>TicketDesk</h1>
+            <p>Yeni hesap olusturun</p>
+        </div>
+
+        <form asp-action="Register" method="post" class="auth-form">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="FullName">Ad Soyad</label>
+                    <input asp-for="FullName" type="text" class="form-input" placeholder="Adiniz Soyadiniz" />
+                    <span asp-validation-for="FullName" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Department">Departman</label>
+                    <input asp-for="Department" type="text" class="form-input" placeholder="IT, Satis, vb." />
+                    <span asp-validation-for="Department" class="field-error"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Email">E-posta</label>
+                <input asp-for="Email" type="email" class="form-input" placeholder="ornek@sirket.com" />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Password">Sifre</label>
+                    <input asp-for="Password" type="password" class="form-input" placeholder="En az 6 karakter" />
+                    <span asp-validation-for="Password" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ConfirmPassword">Sifre Tekrari</label>
+                    <input asp-for="ConfirmPassword" type="password" class="form-input" placeholder="Sifrenizi tekrarlayin" />
+                    <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Hesap Olustur</button>
+        </form>
+
+        <div class="auth-footer">
+            Zaten hesabiniz var mi? <a asp-action="Login">Giris Yapin</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

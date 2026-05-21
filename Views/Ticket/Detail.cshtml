@@ -1,0 +1,217 @@
+@model TicketDetailViewModel
+@{
+    ViewData["Title"] = $"Talep #{Model.Ticket.Id}";
+    var ticket = Model.Ticket;
+}
+
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            @if (Model.IsAgent || Model.IsAdmin)
+            {
+                <a asp-action="AgentDashboard">Talepler</a>
+            }
+            else
+            {
+                <a asp-action="MyTickets">Taleplerim</a>
+            }
+            <span>/ #@ticket.Id</span>
+        </div>
+        <h1>@ticket.Title</h1>
+    </div>
+    <div class="header-badges">
+        <span class="badge @ticket.Status.ToBadgeClass()">@ticket.Status.ToDisplayString()</span>
+        <span class="badge badge-priority @ticket.Priority.ToPriorityClass()">@ticket.Priority.ToDisplayString()</span>
+    </div>
+</div>
+
+<div class="detail-layout">
+    <div class="detail-main">
+        <div class="ticket-description-card">
+            <div class="card-header-row">
+                <div class="author-info">
+                    <div class="avatar">@ticket.Customer.FullName.Substring(0, 1).ToUpper()</div>
+                    <div>
+                        <div class="author-name">@ticket.Customer.FullName</div>
+                        <div class="author-date">@ticket.CreatedAt.ToString("dd MMMM yyyy, HH:mm")</div>
+                    </div>
+                </div>
+                <span class="badge badge-category">@ticket.Category.ToDisplayString()</span>
+            </div>
+            <div class="ticket-body">
+                @ticket.Description
+            </div>
+        </div>
+
+        @if (Model.Replies.Any())
+        {
+            <div class="replies-section">
+                <h3>Mesajlar (@Model.Replies.Count)</h3>
+                @foreach (var reply in Model.Replies)
+                {
+                    <div class="reply-card @(reply.IsAgentReply ? "agent-reply" : "customer-reply")">
+                        <div class="reply-header">
+                            <div class="author-info">
+                                <div class="avatar @(reply.IsAgentReply ? "avatar-agent" : "")">@reply.Author.FullName.Substring(0, 1).ToUpper()</div>
+                                <div>
+                                    <div class="author-name">
+                                        @reply.Author.FullName
+                                        @if (reply.IsAgentReply)
+                                        {
+                                            <span class="agent-tag">Destek Uzmani</span>
+                                        }
+                                    </div>
+                                    <div class="author-date">@reply.CreatedAt.ToString("dd.MM.yyyy HH:mm")</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="reply-body">@reply.Message</div>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (ticket.Status != TicketStatus.Closed)
+        {
+            <div class="reply-form-section">
+                <h3>Cevap Yaz</h3>
+                <form asp-action="AddReply" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReplyForm.TicketId" />
+
+                    <div class="form-group">
+                        <textarea asp-for="ReplyForm.Message" class="form-textarea" rows="5"
+                            placeholder="Mesajinizi yazin..."></textarea>
+                        <span asp-validation-for="ReplyForm.Message" class="field-error"></span>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Gonder</button>
+                    </div>
+                </form>
+            </div>
+        }
+        else
+        {
+            <div class="closed-notice">
+                Bu talep kapanmistir. Yeni bir sorun icin yeni talep olusturun.
+            </div>
+        }
+    </div>
+
+    <div class="detail-sidebar">
+        <div class="sidebar-card">
+            <h4>Talep Bilgileri</h4>
+            <div class="info-row">
+                <span class="info-label">ID</span>
+                <span class="info-value">#@ticket.Id</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Durum</span>
+                <span class="badge @ticket.Status.ToBadgeClass()">@ticket.Status.ToDisplayString()</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Oncelik</span>
+                <span class="info-value priority-label @ticket.Priority.ToPriorityClass()">@ticket.Priority.ToDisplayString()</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Kategori</span>
+                <span class="info-value">@ticket.Category.ToDisplayString()</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Olusturulma</span>
+                <span class="info-value">@ticket.CreatedAt.ToString("dd.MM.yyyy")</span>
+            </div>
+            @if (ticket.UpdatedAt.HasValue)
+            {
+                <div class="info-row">
+                    <span class="info-label">Guncelleme</span>
+                    <span class="info-value">@ticket.UpdatedAt.Value.ToString("dd.MM.yyyy")</span>
+                </div>
+            }
+            @if (ticket.ClosedAt.HasValue)
+            {
+                <div class="info-row">
+                    <span class="info-label">Kapanma</span>
+                    <span class="info-value">@ticket.ClosedAt.Value.ToString("dd.MM.yyyy")</span>
+                </div>
+            }
+        </div>
+
+        <div class="sidebar-card">
+            <h4>Atama</h4>
+            @if (ticket.AssignedAgent != null)
+            {
+                <div class="assigned-agent">
+                    <div class="avatar avatar-agent">@ticket.AssignedAgent.FullName.Substring(0, 1).ToUpper()</div>
+                    <div>
+                        <div class="agent-name">@ticket.AssignedAgent.FullName</div>
+                        <div class="agent-dept">@(ticket.AssignedAgent.Department ?? "Destek")</div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="no-agent">Henuz atanmamis</p>
+            }
+
+            @if ((Model.IsAgent || Model.IsAdmin) && ticket.AssignedAgentId == null)
+            {
+                <form asp-controller="Ticket" asp-action="AssignToMe" method="post" style="margin-top:12px">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ticketId" value="@ticket.Id" />
+                    <button type="submit" class="btn btn-secondary btn-full">Bana Ata</button>
+                </form>
+            }
+
+            @if (Model.IsAdmin && Model.AvailableAgents.Any())
+            {
+                <form asp-controller="Admin" asp-action="AssignAgent" method="post" style="margin-top:12px">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="TicketId" value="@ticket.Id" />
+                    <select name="AgentId" class="form-select form-select-sm">
+                        <option value="">Uzman sec...</option>
+                        @foreach (var agent in Model.AvailableAgents)
+                        {
+                            <option value="@agent.Id" @(ticket.AssignedAgentId == agent.Id ? "selected" : "")>@agent.FullName</option>
+                        }
+                    </select>
+                    <button type="submit" class="btn btn-secondary btn-full" style="margin-top:8px">Atama Yap</button>
+                </form>
+            }
+        </div>
+
+        @if (Model.IsAgent || Model.IsAdmin)
+        {
+            <div class="sidebar-card">
+                <h4>Durum Guncelle</h4>
+                <form asp-controller="Ticket" asp-action="UpdateStatus" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="TicketId" value="@ticket.Id" />
+                    <select name="Status" class="form-select form-select-sm">
+                        @foreach (TicketStatus s in Enum.GetValues(typeof(TicketStatus)))
+                        {
+                            <option value="@((int)s)" @(ticket.Status == s ? "selected" : "")>@s.ToDisplayString()</option>
+                        }
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-full" style="margin-top:8px">Kaydet</button>
+                </form>
+            </div>
+        }
+
+        @if (Model.IsAdmin)
+        {
+            <div class="sidebar-card danger-card">
+                <h4>Tehlikeli Islemler</h4>
+                <form asp-controller="Admin" asp-action="DeleteTicket" method="post" onsubmit="return confirm('Bu talep ve tum mesajlari silinecek. Emin misiniz?')">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@ticket.Id" />
+                    <button type="submit" class="btn btn-danger btn-full">Talep Sil</button>
+                </form>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

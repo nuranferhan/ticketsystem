@@ -1,0 +1,75 @@
+@model CreateTicketViewModel
+@{
+    ViewData["Title"] = "Yeni Talep Olustur";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Yeni Destek Talebi</h1>
+        <p class="page-subtitle">Sorununuzu detayli bir sekilde aciklayin, en kisa surede size donelim.</p>
+    </div>
+    <a asp-action="MyTickets" class="btn btn-ghost">Geri Don</a>
+</div>
+
+<div class="form-container">
+    <form asp-action="Create" method="post" class="ticket-form">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="form-group">
+            <label asp-for="Title">Talep Basligi</label>
+            <input asp-for="Title" type="text" class="form-input" placeholder="Sorununuzu kisaca ozetleyin..." />
+            <span asp-validation-for="Title" class="field-error"></span>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Category">Kategori</label>
+                <select asp-for="Category" class="form-select">
+                    @foreach (TicketCategory c in Enum.GetValues(typeof(TicketCategory)))
+                    {
+                        <option value="@((int)c)">@c.ToDisplayString()</option>
+                    }
+                </select>
+                <span asp-validation-for="Category" class="field-error"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Priority">Oncelik</label>
+                <select asp-for="Priority" class="form-select">
+                    @foreach (TicketPriority p in Enum.GetValues(typeof(TicketPriority)))
+                    {
+                        <option value="@((int)p)">@p.ToDisplayString()</option>
+                    }
+                </select>
+                <span asp-validation-for="Priority" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Description">Aciklama</label>
+            <textarea asp-for="Description" class="form-textarea" rows="8" placeholder="Sorununuzu detayli bir sekilde aciklayin. Ne zaman basladi? Hangi adimlar sonucunda olustu? Hata mesaji var mi? Gibi bilgileri ekleyin..."></textarea>
+            <span asp-validation-for="Description" class="field-error"></span>
+            <div class="char-hint">En az 10 karakter gereklidir.</div>
+        </div>
+
+        <div class="priority-guide">
+            <h4>Oncelik Rehberi</h4>
+            <div class="priority-items">
+                <div class="priority-item"><span class="dot dot-low"></span><strong>Dusuk:</strong> Genel sorular, ozellik istekleri</div>
+                <div class="priority-item"><span class="dot dot-medium"></span><strong>Orta:</strong> Calismayi engellemeyiz sorunlar</div>
+                <div class="priority-item"><span class="dot dot-high"></span><strong>Yuksek:</strong> Verimlilik dusurucu sorunlar</div>
+                <div class="priority-item"><span class="dot dot-critical"></span><strong>Kritik:</strong> Sistem disi, veri kaybi riski</div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a asp-action="MyTickets" class="btn btn-ghost">Iptal</a>
+            <button type="submit" class="btn btn-primary">Talep Gonder</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
