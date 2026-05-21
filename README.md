@@ -1,7 +1,5 @@
 # TicketDesk - Teknik Destek ve Ticket Yonetim Sistemi
 
-Bilgisayar Muhendisligi | Web Programlama Dersi | 2025-2026 Bahar Donemi | 2. Proje
-
 ---
 
 ## Proje Hakkinda
@@ -273,8 +271,4 @@ TicketReplies
   AuthorId -> AspNetUsers.Id
 ```
 
----
 
-## Lisans
-
-Bu proje egitim amacli hazirlanmistir.
